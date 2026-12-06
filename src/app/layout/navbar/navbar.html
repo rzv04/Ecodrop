@@ -1,0 +1,23 @@
+<header class="navbar">
+  <a class="brand" routerLink="/harta">
+    <span class="brand-logo" aria-hidden="true">♻</span>
+    <span class="brand-name">EcoDrop</span>
+    <span class="brand-tag">București</span>
+  </a>
+
+  <nav class="nav">
+    <ul class="nav-links">
+      @for (link of links; track link.path) {
+        <li>
+          <a [routerLink]="link.path" routerLinkActive="active">{{ link.label }}</a>
+        </li>
+      }
+    </ul>
+
+    <!-- TODO (T07): show the user's email + "Deconectare" when logged in -->
+    <div class="auth">
+      <a class="btn btn-ghost" routerLink="/autentificare">Autentificare</a>
+      <a class="btn btn-primary" routerLink="/inregistrare">Înregistrare</a>
+    </div>
+  </nav>
+</header>

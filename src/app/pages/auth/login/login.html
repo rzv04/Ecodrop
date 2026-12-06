@@ -1,0 +1,20 @@
+<div class="auth-page">
+  <form class="card" (submit)="submit($event)">
+    <h1>Autentificare</h1>
+    <p class="muted">Conectează-te ca să poți raporta starea aparatelor SGR.</p>
+
+    <label class="form-field">
+      Email
+      <input type="email" name="email" autocomplete="email" />
+    </label>
+    <label class="form-field">
+      Parolă
+      <input type="password" name="password" autocomplete="current-password" />
+    </label>
+
+    <button class="btn btn-solid" type="submit">Autentificare</button>
+    <p class="switch muted">
+      Nu ai cont? <a routerLink="/inregistrare">Înregistrează-te</a>
+    </p>
+  </form>
+</div>

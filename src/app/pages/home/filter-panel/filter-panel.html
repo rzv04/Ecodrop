@@ -1,0 +1,35 @@
+<h2>Ce vrei să reciclezi?</h2>
+
+<section>
+  <h3>Tipuri de deșeuri</h3>
+  <ul class="options">
+    @for (type of wasteTypes; track type.id) {
+      <li>
+        <label class="option">
+          <input type="checkbox" checked />
+          <span class="icon" aria-hidden="true">{{ type.icon }}</span>
+          <span class="text">
+            <span class="label">{{ type.label }}</span>
+            <span class="desc">{{ type.description }}</span>
+          </span>
+        </label>
+      </li>
+    }
+  </ul>
+</section>
+
+<section>
+  <h3>Starea aparatelor SGR</h3>
+  <ul class="options">
+    @for (status of sgrStatuses; track status.id) {
+      <li>
+        <label class="option">
+          <input type="checkbox" checked />
+          <span class="label">{{ status.label }}</span>
+        </label>
+      </li>
+    }
+  </ul>
+</section>
+
+<button class="btn btn-outline reset" type="button">Resetează filtrele</button>
