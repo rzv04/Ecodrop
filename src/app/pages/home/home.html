@@ -1,0 +1,18 @@
+<div class="layout">
+  <aside class="sidebar" aria-label="Tipuri de deșeuri">
+    <app-filter-panel />
+  </aside>
+
+  <section class="map-area">
+    <app-map-view />
+
+    <app-map-legend class="legend" />
+
+    <div class="actions">
+      <!-- TODO (T04): locate the user on the map -->
+      <button class="btn btn-outline" type="button">📍 Locația mea</button>
+      <!-- TODO (T05): route to the nearest available point -->
+      <button class="btn btn-solid" type="button">🧭 Cel mai apropiat punct</button>
+    </div>
+  </section>
+</div>

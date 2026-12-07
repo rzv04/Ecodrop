@@ -1,0 +1,24 @@
+<div class="auth-page">
+  <form class="card" (submit)="submit($event)">
+    <h1>Înregistrare</h1>
+    <p class="muted">Creează un cont ca să ajuți comunitatea cu raportări despre aparatele SGR.</p>
+
+    <label class="form-field">
+      Email
+      <input type="email" name="email" autocomplete="email" />
+    </label>
+    <label class="form-field">
+      Parolă
+      <input type="password" name="password" autocomplete="new-password" />
+    </label>
+    <label class="form-field">
+      Confirmă parola
+      <input type="password" name="confirm" autocomplete="new-password" />
+    </label>
+
+    <button class="btn btn-solid" type="submit">Creează cont</button>
+    <p class="switch muted">
+      Ai deja cont? <a routerLink="/autentificare">Autentifică-te</a>
+    </p>
+  </form>
+</div>

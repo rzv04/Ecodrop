@@ -2,7 +2,8 @@
   "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
   "version": 1,
   "cli": {
-    "packageManager": "npm"
+    "packageManager": "npm",
+    "analytics": "f6cc7c1b-267f-43db-bede-1fd451086d70"
   },
   "newProjectRoot": "projects",
   "projects": {
@@ -24,7 +25,12 @@
                 "input": "public"
               }
             ],
-            "styles": ["src/styles.css"]
+            "styles": ["src/styles.css"],
+            "loader": {
+              ".woff": "file",
+              ".woff2": "file",
+              ".ttf": "file"
+            }
           },
           "configurations": {
             "production": {
