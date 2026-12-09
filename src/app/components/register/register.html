@@ -1,0 +1,16 @@
+<div class="auth-container">
+  <h2>Creare cont EcoDrop</h2>
+
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+  }
+
+  <form (ngSubmit)="onRegister()">
+    <input type="text" [(ngModel)]="displayName" name="displayName" placeholder="Nume complet" required />
+    <input type="email" [(ngModel)]="email" name="email" placeholder="Email" required />
+    <input type="password" [(ngModel)]="password" name="password" placeholder="Parolă (min. 6 caractere)" required />
+    <button type="submit">Creează cont</button>
+  </form>
+
+  <p>Ai deja cont? <a routerLink="/login">Autentifică-te</a></p>
+</div>
