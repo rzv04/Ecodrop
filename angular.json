@@ -27,6 +27,18 @@
             "styles": ["src/styles.css"]
           },
           "configurations": {
+            "gis": {
+              "browser": "gis/main.ts",
+              "index": "gis/index.html",
+              "tsConfig": "gis/tsconfig.json",
+              "outputPath": "dist/ecodrop-gis",
+              "styles": [
+                "node_modules/@arcgis/core/assets/esri/themes/light/main.css",
+                "gis/styles.css"
+              ],
+              "optimization": false,
+              "extractLicenses": false
+            },
             "production": {
               "budgets": [
                 {
@@ -53,6 +65,9 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "configurations": {
+            "gis": {
+              "buildTarget": "ecodrop:build:gis"
+            },
             "production": {
               "buildTarget": "ecodrop:build:production"
             },
