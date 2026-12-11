@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <base href="/" />
+    <title>EcoDrop GIS</title>
+  </head>
+  <body>
+    <main>
+      <h1>EcoDrop GIS</h1>
+      <form id="credentials">
+        <label for="key">Cheie API ArcGIS</label>
+        <input id="key" type="password" autocomplete="off" required />
+        <button>Activează serviciile</button>
+      </form>
+      <p id="map-status" role="status">Se încarcă harta de bază publică…</p>
+      <p id="routing-status" role="status">Rutare neactivată.</p>
+      <label for="waste">Tip de deșeu</label>
+      <select id="waste">
+        <option value="">Toate tipurile</option>
+      </select>
+      <label><input id="available" type="checkbox" /> Doar puncte eligibile pentru rutare</label>
+      <button id="locate" type="button">Folosește poziția mea</button>
+      <button id="manual" type="button" aria-pressed="false">Alege plecarea pe hartă</button>
+      <button id="route" type="button">Ruta către cel mai apropiat punct</button>
+      <p id="status" role="status">Alege poziția de plecare pentru rutare.</p>
+      <div class="map-frame">
+        <div id="map" aria-label="Harta punctelor de colectare din București"></div>
+        <aside id="directions" aria-labelledby="directions-title" tabindex="0" hidden>
+          <h2 id="directions-title">Indicații de drum</h2>
+          <p id="directions-summary"></p>
+          <ol id="directions-steps"></ol>
+          <p id="directions-empty" hidden>ArcGIS nu a returnat indicații pentru acest traseu.</p>
+        </aside>
+      </div>
+      <div class="route-controls">
+        <button
+          id="cancel-route"
+          type="button"
+          aria-label="Anulează ruta"
+          title="Anulează ruta"
+          disabled
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+      <ul id="legend" aria-label="Legenda hărții"></ul>
+      <p>Date puncte SGR din <code>sgr_points.json</code>.</p>
+    </main>
+  </body>
+</html>
