@@ -1,0 +1,19 @@
+<div class="auth-container">
+  <h2>Autentificare EcoDrop</h2>
+
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+  }
+
+  <form (ngSubmit)="onLogin()">
+    <input type="email" [(ngModel)]="email" name="email" placeholder="Email" required />
+    <input type="password" [(ngModel)]="password" name="password" placeholder="Parolă" required />
+    <button type="submit">Intră în cont</button>
+  </form>
+
+  <button type="button" (click)="onGoogleLogin()" class="google-btn">
+    Continuă cu Google
+  </button>
+
+  <p>Nu ai cont? <a routerLink="/register">Înregistrează-te</a></p>
+</div>
