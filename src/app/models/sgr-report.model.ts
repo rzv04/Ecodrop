@@ -9,7 +9,9 @@ export interface SgrReport {
   status: ReportStatus;
   bottlesCount?: number;
   comment?: string;
-  createdAt: Date;
+  createdAt: any;
+  expiresAt: any;
   confirmationsCount: number;
+  confirmedBy: string[];      // Lista UID-urilor care au confirmat raportarea
   isValidated: boolean;
 }
