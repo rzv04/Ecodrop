@@ -1,6 +1,8 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { tap } from 'rxjs';
 import { SgrReportService } from '../../services/sgr-report.service';
 import { AuthService } from '../../services/auth.service';
 import { ReportStatus, SgrReport } from '../../models/sgr-report.model';
@@ -8,16 +10,23 @@ import { ReportStatus, SgrReport } from '../../models/sgr-report.model';
 @Component({
   selector: 'app-sgr-reports',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './sgr-reports.html',
   styleUrl: './sgr-reports.css'
 })
-export class SgrReports {
+export class SgrReports implements OnInit, OnDestroy {
   private reportService = inject(SgrReportService);
   private authService = inject(AuthService);
+  private cleanupInterval: any;
+  private latestReports: SgrReport[] = [];
 
   currentUser$ = this.authService.currentUser$;
-  reports$ = this.reportService.getLiveReports();
+  reports$ = this.reportService.getLiveReports().pipe(
+    tap((reports) => {
+      this.latestReports = reports;
+      this.reportService.cleanupExpiredReports(reports);
+    })
+  );
 
   collectionPoints = [
     { id: 'kaufland-militari', name: 'Kaufland Militari - Aparat SGR' },
@@ -33,6 +42,21 @@ export class SgrReports {
 
   feedbackMessage = signal('');
   isError = signal(false);
+
+  ngOnInit() {
+    // Verifică la fiecare 30 de secunde dacă vreo raportare a depășit cele 5 minute de la expirare
+    this.cleanupInterval = setInterval(() => {
+      if (this.latestReports.length > 0) {
+        this.reportService.cleanupExpiredReports(this.latestReports);
+      }
+    }, 30000);
+  }
+
+  ngOnDestroy() {
+    if (this.cleanupInterval) {
+      clearInterval(this.cleanupInterval);
+    }
+  }
 
   async onSubmit(user: any) {
     if (!user) return;

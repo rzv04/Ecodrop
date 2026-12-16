@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Firestore, collectionData } from '@angular/fire/firestore';
+import { Auth } from '@angular/fire/auth';
 import {
   collection,
   addDoc,
@@ -9,6 +10,7 @@ import {
   getDocs,
   doc,
   updateDoc,
+  deleteDoc,
   increment,
   arrayUnion,
   Timestamp
@@ -21,13 +23,16 @@ import { SgrReport, ReportStatus } from '../models/sgr-report.model';
 })
 export class SgrReportService {
   private firestore = inject(Firestore);
+  private auth = inject(Auth);
   private reportsCollection = collection(this.firestore, 'sgrReports');
 
+  // Citirea raportărilor este permisă oricui (inclusiv nelogat)
   getLiveReports(): Observable<SgrReport[]> {
     const q = query(this.reportsCollection, orderBy('createdAt', 'desc'));
     return collectionData(q, { idField: 'id' }) as Observable<SgrReport[]>;
   }
 
+  // Trimitere raportare SGR — doar pentru utilizatori autentificați
   async submitReport(data: {
     pointId: string;
     pointName: string;
@@ -37,8 +42,13 @@ export class SgrReportService {
     bottlesCount?: number;
     comment?: string;
   }): Promise<void> {
-    if (!data.pointId || !data.userId) {
-      throw new Error('Punctul de colectare și utilizatorul sunt obligatorii.');
+    const currentUser = this.auth.currentUser;
+    if (!currentUser || currentUser.uid !== data.userId) {
+      throw new Error('Trebuie să fii autentificat pentru a trimite o raportare.');
+    }
+
+    if (!data.pointId) {
+      throw new Error('Punctul de colectare este obligatoriu.');
     }
     if (data.bottlesCount !== undefined && (data.bottlesCount < 0 || data.bottlesCount > 500)) {
       throw new Error('Numărul de ambalaje trebuie să fie între 0 și 500.');
@@ -77,7 +87,7 @@ export class SgrReportService {
       createdAt: Timestamp.fromDate(now),
       expiresAt: Timestamp.fromDate(twoHoursLater),
       confirmationsCount: 1,
-      confirmedBy: [data.userId], // Autorul este înregistrat din start
+      confirmedBy: [data.userId],
       isValidated: false
     };
 
@@ -89,8 +99,13 @@ export class SgrReportService {
     });
   }
 
-  // Confirmare unică și doar de către alt utilizator decât autorul
+  // Confirmare raportare — doar pentru utilizatori autentificați
   async confirmReport(report: SgrReport, currentUserId: string): Promise<void> {
+    const currentUser = this.auth.currentUser;
+    if (!currentUser || currentUser.uid !== currentUserId) {
+      throw new Error('Trebuie să fii autentificat pentru a confirma o raportare.');
+    }
+
     if (!report.id) return;
 
     if (report.userId === currentUserId) {
@@ -113,9 +128,32 @@ export class SgrReportService {
     });
   }
 
+  // Verifică dacă o raportare mai este valabilă
   isReportValid(report: SgrReport): boolean {
     if (!report.expiresAt) return true;
     const expiryDate = report.expiresAt.toDate ? report.expiresAt.toDate() : new Date(report.expiresAt);
     return expiryDate.getTime() > Date.now();
+  }
+
+  // Verifică dacă au trecut peste 5 minute de la expirare și o șterge din Firestore
+  async cleanupExpiredReports(reports: SgrReport[]): Promise<void> {
+    const fiveMinutesMs = 5 * 60 * 1000;
+    const now = Date.now();
+
+    for (const report of reports) {
+      if (!report.id || !report.expiresAt) continue;
+      const expiryTime = report.expiresAt.toDate
+        ? report.expiresAt.toDate().getTime()
+        : new Date(report.expiresAt).getTime();
+
+      if (now >= expiryTime + fiveMinutesMs) {
+        try {
+          const reportRef = doc(this.firestore, `sgrReports/${report.id}`);
+          await deleteDoc(reportRef);
+        } catch {
+          // Ignorăm dacă a fost deja ștearsă de alt client
+        }
+      }
+    }
   }
 }

@@ -32,7 +32,10 @@
       <button type="submit">Trimite raportarea</button>
     </form>
   } @else {
-    <p><em>Autentifică-te pentru a trimite raportări SGR și a primi puncte.</em></p>
+    <div style="padding: 12px; background: #fff3cd; border: 1px solid #ffeeba; border-radius: 6px; max-width: 500px;">
+      <strong>Mod vizualizare (nelogat):</strong> Poți vedea raportările în timp real, dar pentru a trimite o raportare sau a confirma un status trebuie să te
+      <a routerLink="/login">autentifici</a> sau să îți <a routerLink="/register">creezi un cont</a>.
+    </div>
   }
 
   <hr />
@@ -40,7 +43,7 @@
   <h3>Raportări sincronizate în timp real</h3>
   @if (reports$ | async; as reports) {
     @if (reports.length === 0) {
-      <p>Nu există raportări încă.</p>
+      <p>Nu există raportări active.</p>
     }
 
     @for (r of reports; track r.id) {
@@ -49,7 +52,7 @@
         <span>Status: <strong>{{ r.status | uppercase }}</strong></span>
 
         @if (!checkValid(r)) {
-          <span style="color: gray; margin-left: 8px;">[EXPIRAT]</span>
+          <span style="color: gray; margin-left: 8px;">[EXPIRAT — se șterge automat în max. 5 min]</span>
         } @else if (r.isValidated) {
           <span style="color: green; margin-left: 8px;">✔ Validat ({{ r.confirmationsCount }} confirmări)</span>
         } @else {
@@ -69,6 +72,8 @@
           } @else if (r.userId === user.uid && !r.isValidated && checkValid(r)) {
             <span style="color: gray; font-size: 0.9em;"><em>Raportarea ta (așteaptă confirmări de la alți utilizatori)</em></span>
           }
+        } @else if (checkValid(r) && !r.isValidated) {
+          <span style="color: #666; font-size: 0.85em;"><em>Autentifică-te pentru a confirma statusul.</em></span>
         }
       </div>
     }

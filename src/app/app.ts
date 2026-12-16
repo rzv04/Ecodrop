@@ -1,13 +1,23 @@
-import { Component } from '@angular/core';
-import { RouterOutlet, RouterLink } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { AuthService } from './services/auth.service';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink],
+  imports: [CommonModule, RouterOutlet, RouterLink],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
 export class App {
-  title = 'ecodrop';
+  private authService = inject(AuthService);
+  private router = inject(Router);
+
+  currentUser$ = this.authService.currentUser$;
+
+  async onLogout() {
+    await this.authService.logout();
+    this.router.navigate(['/login']);
+  }
 }
