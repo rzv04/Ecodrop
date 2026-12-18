@@ -1,0 +1,9 @@
+<div class="layout">
+  <aside class="sidebar" aria-label="Filtre">
+    <app-filter-panel (filtersChange)="map.filterPoints($event)" />
+  </aside>
+
+  <section class="map-area">
+    <app-map-view #map />
+  </section>
+</div>

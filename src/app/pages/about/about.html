@@ -1,0 +1,56 @@
+<div class="page">
+  <h1>Despre EcoDrop</h1>
+  <p class="lead">
+    EcoDrop este o aplicație web GIS care te ajută să găsești rapid unde poți recicla în București și
+    dacă aparatul SGR din apropiere chiar funcționează.
+  </p>
+
+  <div class="features">
+    @for (f of features; track f.title) {
+      <div class="card feature">
+        <div class="icon" aria-hidden="true">{{ f.icon }}</div>
+        <h3>{{ f.title }}</h3>
+        <p class="muted">{{ f.text }}</p>
+      </div>
+    }
+  </div>
+
+  <h2>Cine poate face ce</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Utilizator</th>
+        <th>Drepturi</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Vizitator</td>
+        <td>Vizualizarea hărții, filtrarea punctelor, consultarea detaliilor, calcularea rutelor</td>
+      </tr>
+      <tr>
+        <td>Utilizator autentificat</td>
+        <td>Tot ce poate un vizitator, plus raportarea stării aparatelor SGR</td>
+      </tr>
+      <tr>
+        <td>Administrator</td>
+        <td>Adăugarea, modificarea și eliminarea punctelor, moderarea raportărilor</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Cum se compară cu alte aplicații</h2>
+  <div class="similar">
+    @for (app of similarApps; track app.name) {
+      <div class="card">
+        <h3>
+          <a [href]="app.url" target="_blank" rel="noopener">{{ app.name }}</a>
+        </h3>
+        <p class="muted">{{ app.summary }}</p>
+        <p><strong>EcoDrop:</strong> {{ app.difference }}</p>
+      </div>
+    }
+  </div>
+
+  <a class="btn btn-solid cta" routerLink="/harta">Deschide harta</a>
+</div>
