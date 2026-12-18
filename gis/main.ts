@@ -7,8 +7,15 @@ import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer.js';
 import CustomContent from '@arcgis/core/popup/content/CustomContent.js';
 import type TravelMode from '@arcgis/core/rest/support/TravelMode.js';
 import MapView from '@arcgis/core/views/MapView.js';
-import { isEligible, points, wasteLabels, type Waste, type RecyclingPoint } from './points';
-import { closestPoint, loadDrivingMode, routeToPoint } from './routing';
+import {
+  isEligible,
+  nearestPoint,
+  points,
+  wasteLabels,
+  type Waste,
+  type RecyclingPoint,
+} from './points';
+import { loadDrivingMode, routeToPoint } from './routing';
 
 const symbols = {
   recyclingCenter: { label: 'Centru de reciclare', color: '#267445', style: 'square' },
@@ -150,7 +157,6 @@ void view
 let apiKey = '';
 let keyCheck: AbortController | undefined;
 let simpleMode: TravelMode | undefined;
-let closestMode: TravelMode | undefined;
 let origin: Point | undefined;
 let picking = false;
 let locationAttempt = 0;
@@ -163,7 +169,6 @@ credentials.addEventListener('submit', (event) => {
   keyInput.value = '';
   apiKey = key;
   simpleMode = undefined;
-  closestMode = undefined;
   clearRoute();
   keyCheck?.abort();
   const check = new AbortController();
@@ -189,18 +194,16 @@ async function checkBasemap(key: string, signal: AbortSignal) {
 
 async function checkRouting(key: string, signal: AbortSignal) {
   routingStatus.textContent = 'Se verifică accesul la serviciul de rutare…';
-  const [simple, closest] = await Promise.allSettled([
-    loadDrivingMode(key, 'simple', signal),
-    loadDrivingMode(key, 'closest', signal),
-  ]);
-  if (signal.aborted) return;
-  simpleMode = simple.status === 'fulfilled' ? simple.value : undefined;
-  closestMode = closest.status === 'fulfilled' ? closest.value : undefined;
-  routingStatus.textContent = closestMode
-    ? 'Rutare ArcGIS disponibilă.'
-    : simpleMode
-      ? 'Rutare disponibilă către punctul ales. Căutarea automată necesită Closest facility.'
-      : 'Rutare indisponibilă. Verifică cheia, permisiunea Simple routing și referrerul localhost.';
+  try {
+    const mode = await loadDrivingMode(key, signal);
+    if (signal.aborted) return;
+    simpleMode = mode;
+    routingStatus.textContent = 'Rutare ArcGIS disponibilă.';
+  } catch {
+    if (signal.aborted) return;
+    routingStatus.textContent =
+      'Rutare indisponibilă. Verifică cheia, permisiunea Simple routing și referrerul localhost.';
+  }
 }
 
 function clearRoute() {
@@ -311,34 +314,36 @@ cancelRouteButton.addEventListener('click', () => {
 });
 
 async function calculateRoute(destination?: RecyclingPoint) {
-  const candidates = destination ? [destination] : filteredPoints().filter(isEligible);
-  const mode = destination ? (simpleMode ?? closestMode) : closestMode;
-  if (!origin || !candidates.length || !mode) {
-    status.textContent = !origin
-      ? 'Alege mai întâi poziția de plecare.'
-      : !candidates.length
-        ? 'Nu există puncte eligibile pentru filtrul ales.'
-        : !destination && simpleMode
-          ? 'Căutarea automată necesită Closest facility. Alege un punct SGR pe hartă.'
-          : 'Activează cheia ArcGIS și așteaptă confirmarea pentru rutare.';
+  const { latitude, longitude } = origin ?? {};
+  if (!origin || latitude == null || longitude == null) {
+    status.textContent = 'Alege mai întâi poziția de plecare.';
     if (destination) view.closePopup();
+    return;
+  }
+
+  const target =
+    destination ?? nearestPoint(latitude, longitude, filteredPoints().filter(isEligible));
+  if (!target) {
+    status.textContent = 'Nu există puncte eligibile pentru filtrul ales.';
     return;
   }
 
   if (destination) view.closePopup();
   clearRoute();
+  if (!simpleMode) {
+    status.textContent = destination
+      ? 'Activează cheia ArcGIS pentru a calcula traseul.'
+      : `Cel mai apropiat în linie dreaptă este ${target.name}, ${target.address}. Activează cheia ArcGIS pentru traseu.`;
+    return;
+  }
+
   const request = new AbortController();
   routeRequest = request;
   routeButton.disabled = true;
   cancelRouteButton.disabled = false;
-  status.textContent = destination
-    ? `Se calculează ruta către ${destination.name}…`
-    : 'Se caută cel mai apropiat punct eligibil…';
+  status.textContent = `Se calculează ruta către ${target.name}…`;
   try {
-    const result =
-      destination && simpleMode
-        ? await routeToPoint(origin, destination, apiKey, simpleMode, request.signal)
-        : await closestPoint(origin, candidates, apiKey, mode, request.signal);
+    const result = await routeToPoint(origin, target, apiKey, simpleMode, request.signal);
     if (request.signal.aborted) return;
     if (!result) {
       status.textContent = 'ArcGIS nu a găsit o rută rutieră din poziția aleasă.';
