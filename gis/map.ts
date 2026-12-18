@@ -26,6 +26,22 @@ const symbols = {
   sgr: { label: 'SGR cu stare necunoscută', color: '#626970', style: 'circle' },
 } as const;
 
+const initialLocationKey = 'ecodrop.locationRequested';
+let initialLocationRequested = false;
+let routeLocationRequested = false;
+
+function isFirstLocationVisit(): boolean {
+  if (initialLocationRequested) return false;
+  initialLocationRequested = true;
+  try {
+    if (localStorage.getItem(initialLocationKey)) return false;
+    localStorage.setItem(initialLocationKey, '1');
+  } catch {
+    // Storage can be disabled. Keep the one-attempt limit for this page.
+  }
+  return true;
+}
+
 export function mountGis(
   root: HTMLElement,
   configuredKey = '',
@@ -36,7 +52,7 @@ export function mountGis(
   const keyInput = root.querySelector<HTMLInputElement>('#key');
   const waste = root.querySelector<HTMLSelectElement>('#waste')!;
   const available = root.querySelector<HTMLInputElement>('#available')!;
-  const locate = root.querySelector<HTMLButtonElement>('#locate')!;
+  const locate = root.querySelector<HTMLButtonElement>('#locate');
   const manual = root.querySelector<HTMLButtonElement>('#manual')!;
   const routeButton = root.querySelector<HTMLButtonElement>('#route')!;
   const cancelRouteButton = root.querySelector<HTMLButtonElement>('#cancel-route')!;
@@ -311,27 +327,38 @@ export function mountGis(
     setPicking(false);
   });
 
-  locate.addEventListener('click', () => {
-    setPicking(false);
+  let pendingLocation: Promise<void> | undefined;
+  const locationUnavailable = 'Poziția nu este disponibilă. Alege manual plecarea pe hartă.';
+
+  function requestLocation(): Promise<void> {
+    if (pendingLocation) return pendingLocation;
+    if (!navigator.geolocation) return Promise.resolve();
+
     const attempt = ++locationAttempt;
-    if (!navigator.geolocation) {
-      status.textContent = 'Geolocalizarea este indisponibilă. Alege plecarea pe hartă.';
-      return;
-    }
+    pendingLocation = new Promise<void>((resolve) => {
+      navigator.geolocation.getCurrentPosition(
+        ({ coords }) => {
+          if (attempt === locationAttempt) {
+            const point = new Point({ longitude: coords.longitude, latitude: coords.latitude });
+            setOrigin(point);
+            void view.goTo({ target: point, zoom: 14 }).catch(() => {});
+          }
+          resolve();
+        },
+        () => resolve(),
+        { enableHighAccuracy: true, timeout: 10000 },
+      );
+    }).finally(() => {
+      pendingLocation = undefined;
+    });
+    return pendingLocation;
+  }
+
+  locate?.addEventListener('click', async () => {
+    setPicking(false);
     status.textContent = 'Se caută poziția…';
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        if (attempt !== locationAttempt) return;
-        const point = new Point({ longitude: coords.longitude, latitude: coords.latitude });
-        setOrigin(point);
-        void view.goTo({ target: point, zoom: 14 }).catch(() => {});
-      },
-      () => {
-        if (attempt !== locationAttempt) return;
-        status.textContent = 'Poziția este indisponibilă. Alege plecarea pe hartă.';
-      },
-      { enableHighAccuracy: true, timeout: 10000 },
-    );
+    await requestLocation();
+    if (!destroyed && !origin && !picking) status.textContent = locationUnavailable;
   });
 
   routeButton.addEventListener('click', () => void calculateRoute());
@@ -342,9 +369,21 @@ export function mountGis(
   });
 
   async function calculateRoute(destination?: RecyclingPoint) {
+    if (!origin && destination && !locate && !routeLocationRequested) {
+      routeLocationRequested = true;
+      view.closePopup();
+      status.textContent = 'Se caută poziția…';
+      const location = requestLocation();
+      const attempt = locationAttempt;
+      await location;
+      if (destroyed || attempt !== locationAttempt) return;
+    }
+
     const { latitude, longitude } = origin ?? {};
     if (!origin || latitude == null || longitude == null) {
-      status.textContent = 'Alege mai întâi poziția de plecare.';
+      status.textContent = destination
+        ? locationUnavailable
+        : 'Alege mai întâi poziția de plecare.';
       if (destination) view.closePopup();
       return;
     }
@@ -411,6 +450,8 @@ export function mountGis(
       }
     }
   }
+
+  if (!locate && isFirstLocationVisit()) void requestLocation();
 
   if (configuredKey.trim()) {
     if (credentials) credentials.hidden = true;
