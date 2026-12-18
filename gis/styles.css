@@ -1,0 +1,108 @@
+body {
+  margin: 1rem;
+  font-family: system-ui, sans-serif;
+}
+
+#map {
+  height: max(360px, 60vh);
+}
+
+#map.picking {
+  cursor: crosshair;
+}
+
+#legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  list-style: none;
+  padding: 0;
+}
+
+.swatch {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-right: 0.3rem;
+}
+
+.map-frame {
+  position: relative;
+}
+
+#directions {
+  position: absolute;
+  z-index: 1;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: min(20rem, 55%);
+  max-height: 55%;
+  box-sizing: border-box;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0.85rem;
+  background: white;
+  border: 1px solid #d5d9de;
+  border-radius: 0.35rem;
+  box-shadow: 0 2px 8px #0002;
+}
+
+#directions h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+#directions p {
+  margin: 0.45rem 0;
+}
+
+#directions ol {
+  margin: 0.65rem 0 0;
+  padding-left: 1.4rem;
+}
+
+#directions li + li {
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 640px) {
+  #directions {
+    max-height: 45%;
+  }
+}
+
+.route-controls {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.5rem;
+}
+
+#cancel-route {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #b8202a;
+  color: white;
+  font:
+    1.65rem/1 system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+
+#cancel-route:not(:disabled):hover {
+  background: #941b23;
+}
+
+#cancel-route:focus-visible {
+  outline: 2px solid #222;
+  outline-offset: 3px;
+}
+
+#cancel-route:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
