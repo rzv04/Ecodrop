@@ -42,5 +42,5 @@ button[type='submit'] {
 }
 
 .form-error {
-  color: #a12429;
+  color: var(--auth-error, #a12429);
 }

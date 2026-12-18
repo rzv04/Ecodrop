@@ -25,3 +25,40 @@
 .reports-container a {
   color: var(--color-primary-dark);
 }
+
+.report-feedback,
+.report-confirmed {
+  color: var(--report-success, #1d603d);
+}
+
+.report-pending {
+  color: var(--report-warning, #774619);
+}
+
+.report-feedback.report-error {
+  color: var(--auth-error, #a12429);
+}
+
+.report-form {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 32rem;
+}
+
+.report-form h3 {
+  margin: 0;
+}
+
+.report-form :is(input, select) {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.report-entry {
+  margin-bottom: 0.75rem;
+}

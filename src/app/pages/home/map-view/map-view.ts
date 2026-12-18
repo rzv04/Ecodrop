@@ -2,7 +2,7 @@ import { AfterViewInit, Component, DestroyRef, ElementRef, inject, OnDestroy } f
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { combineLatest, timer } from 'rxjs';
-import { mountGis } from '../../../../../gis/map';
+import type { mountGis } from '../../../../../gis/map';
 import type { RecyclingPoint } from '../../../../../gis/points';
 import { environment } from '../../../../environments/environment';
 import { SgrReportService } from '../../../services/sgr-report.service';
@@ -15,6 +15,17 @@ import { SgrReportService } from '../../../services/sgr-report.service';
       display: block;
       padding: 1rem;
     }
+
+    @media (max-width: 760px) {
+      :host {
+        padding: 0.75rem;
+      }
+
+      .map-toolbar .btn {
+        min-height: 44px;
+        text-align: left;
+      }
+    }
   `,
 })
 export class MapView implements AfterViewInit, OnDestroy {
@@ -24,19 +35,37 @@ export class MapView implements AfterViewInit, OnDestroy {
   private readonly liveReports$ = this.reports.getLiveReports();
   private readonly destroyRef = inject(DestroyRef);
   private gis?: ReturnType<typeof mountGis>;
+  private pointFilter?: (point: RecyclingPoint) => boolean;
 
   ngAfterViewInit(): void {
+    void this.loadMap().catch(() => {
+      if (this.destroyRef.destroyed) return;
+      const status = this.element.nativeElement.querySelector('#map-status');
+      if (status)
+        status.textContent =
+          'Harta este indisponibilă momentan. Reîncarcă pagina pentru a încerca din nou.';
+    });
+  }
+
+  private async loadMap(): Promise<void> {
+    const { mountGis } = await import('../../../../../gis/map');
+    if (this.destroyRef.destroyed) return;
     const document = this.element.nativeElement.ownerDocument;
     if (!document.getElementById('arcgis-theme')) {
       const stylesheet = document.createElement('link');
       stylesheet.id = 'arcgis-theme';
       stylesheet.rel = 'stylesheet';
-      stylesheet.href = 'arcgis-theme.css';
+      stylesheet.href =
+        document.documentElement.dataset['theme'] === 'dark'
+          ? 'arcgis-theme-dark.css'
+          : 'arcgis-theme.css';
       document.head.append(stylesheet);
     }
     this.gis = mountGis(this.element.nativeElement, environment.arcgisApiKey, (point) => {
       void this.router.navigate(['/reports'], { queryParams: { point: point.sourceId } });
     });
+
+    if (this.pointFilter) this.gis.filterPoints(this.pointFilter);
 
     combineLatest([this.liveReports$, timer(0, 30_000)])
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -59,6 +88,7 @@ export class MapView implements AfterViewInit, OnDestroy {
   }
 
   filterPoints(filter: (point: RecyclingPoint) => boolean): void {
+    this.pointFilter = filter;
     this.gis?.filterPoints(filter);
   }
 

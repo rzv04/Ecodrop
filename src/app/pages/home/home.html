@@ -1,6 +1,17 @@
 <div class="layout">
   <aside class="sidebar" aria-label="Filtre">
-    <app-filter-panel (filtersChange)="map.filterPoints($event)" />
+    <button
+      class="btn btn-outline filter-toggle"
+      type="button"
+      aria-controls="map-filters"
+      [attr.aria-expanded]="filtersOpen()"
+      (click)="filtersOpen.set(!filtersOpen())"
+    >
+      {{ filtersOpen() ? 'Ascunde filtrele' : 'Filtrează punctele' }}
+    </button>
+    <div id="map-filters" [class.filters-open]="filtersOpen()">
+      <app-filter-panel (filtersChange)="map.filterPoints($event)" />
+    </div>
   </aside>
 
   <section class="map-area">

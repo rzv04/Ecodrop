@@ -125,3 +125,154 @@ body {
   background: #e8f5ed;
   color: var(--color-primary-dark);
 }
+
+:root {
+  --color-primary: #226e45;
+}
+
+:focus-visible {
+  outline: 3px solid #1265ad;
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 20;
+  padding: 0.6rem 1rem;
+  transform: translateY(-200%);
+  background: white;
+  color: #195937;
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+.site-footer {
+  padding: 1rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.site-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+}
+
+.site-footer a {
+  color: var(--color-primary-dark);
+}
+
+@media print {
+  html,
+  body,
+  app-root,
+  .app-content,
+  .page-content {
+    min-height: 0 !important;
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: white !important;
+  }
+
+  app-navbar,
+  .skip-link,
+  .site-footer,
+  .sidebar,
+  .map-toolbar,
+  .route-controls,
+  #map,
+  #legend,
+  form,
+  button {
+    display: none !important;
+  }
+
+  #directions:not([hidden]) {
+    position: static;
+    width: auto;
+    max-height: none;
+    overflow: visible;
+    box-shadow: none;
+  }
+
+  #directions li,
+  .card {
+    break-inside: avoid;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #142019;
+  --color-surface: #202e25;
+  --color-border: #485e50;
+  --color-text: #f0f7f2;
+  --color-text-muted: #c1d1c5;
+  --color-info: #9dcaff;
+  --color-success: #9ce1b2;
+  --color-warning: #ffcc85;
+  --color-danger: #ffb0ac;
+}
+
+:root[data-theme='dark'] :focus-visible {
+  outline-color: #9dcaff;
+}
+
+:root[data-theme='dark'] :is(.site-footer, .page) a:not(.btn) {
+  color: #a4e7b6;
+}
+
+:root[data-theme='dark'] .map-toolbar [aria-pressed='true'] {
+  border-color: #a4e7b6;
+  background: #294d37;
+  color: #f0f7f2;
+}
+
+@media print {
+  :root[data-theme='dark'] {
+    color-scheme: light;
+    --color-surface: #fff;
+    --color-text: #111;
+    --color-text-muted: #333;
+    color: #111;
+  }
+}
+
+:root[data-theme='dark'] {
+  --auth-error: #ffb0ac;
+}
+
+:root[data-theme='dark'] {
+  --report-success: #9ce1b2;
+  --report-warning: #ffcc85;
+}
+
+@media (max-width: 760px) {
+  .page {
+    padding: 1.25rem 0.75rem 2rem;
+    overflow-wrap: anywhere;
+  }
+
+  .card {
+    min-width: 0;
+    padding: 1rem;
+  }
+
+  .form-field input {
+    min-height: 44px;
+  }
+
+  .site-footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .site-footer nav {
+    row-gap: 0;
+  }
+}

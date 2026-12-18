@@ -24,13 +24,27 @@ export class Register {
     this.errorMessage.set('');
     try {
       await this.authService.register(this.email, this.password, this.displayName);
-      await this.router.navigate(this.reportPoint ? ['/reports'] : ['/harta'], {
-        queryParams: this.reportPoint ? { point: this.reportPoint } : undefined,
-      });
-    } catch (err: any) {
+      await this.continueAfterAuthentication();
+    } catch {
       this.errorMessage.set(
         'Eroare la înregistrare. Verifică parola (minim 6 caractere) sau emailul.',
       );
     }
+  }
+
+  async onGoogleSignup() {
+    this.errorMessage.set('');
+    try {
+      await this.authService.loginWithGoogle();
+      await this.continueAfterAuthentication();
+    } catch {
+      this.errorMessage.set('Conectarea cu Google nu a reușit. Încearcă din nou.');
+    }
+  }
+
+  private continueAfterAuthentication() {
+    return this.router.navigate(this.reportPoint ? ['/reports'] : ['/harta'], {
+      queryParams: this.reportPoint ? { point: this.reportPoint } : undefined,
+    });
   }
 }

@@ -40,6 +40,10 @@
       <button class="btn btn-solid" type="submit">Creează cont</button>
     </form>
 
+    <button type="button" class="btn btn-outline auth-google" (click)="onGoogleSignup()">
+      Continuă cu Google
+    </button>
+
     <p class="switch">
       Ai deja cont?
       <a routerLink="/autentificare" [queryParams]="{ point: reportPoint }">Autentifică-te</a>

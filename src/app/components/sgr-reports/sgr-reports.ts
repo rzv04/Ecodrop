@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { points } from '../../../../gis/points';
-import { tap } from 'rxjs';
+import { catchError, of, tap } from 'rxjs';
 import { SgrReportService } from '../../services/sgr-report.service';
 import { AuthService } from '../../services/auth.service';
 import { ReportStatus, SgrReport } from '../../models/sgr-report.model';
@@ -22,10 +22,15 @@ export class SgrReports implements OnInit, OnDestroy {
   private latestReports: SgrReport[] = [];
 
   currentUser$ = this.authService.currentUser$;
+  readonly reportsUnavailable = signal(false);
   reports$ = this.reportService.getLiveReports().pipe(
     tap((reports) => {
       this.latestReports = reports;
       this.reportService.cleanupExpiredReports(reports);
+    }),
+    catchError(() => {
+      this.reportsUnavailable.set(true);
+      return of([]);
     }),
   );
 
@@ -73,7 +78,7 @@ export class SgrReports implements OnInit, OnDestroy {
         pointId: this.selectedPointId,
         pointName: point?.name || this.selectedPointId,
         userId: user.uid,
-        userName: user.displayName || user.email,
+        userName: user.displayName || 'Utilizator EcoDrop',
         status: this.status,
         bottlesCount: this.bottlesCount,
         comment: this.comment,
@@ -82,9 +87,11 @@ export class SgrReports implements OnInit, OnDestroy {
       this.feedbackMessage.set('Raportare trimisă cu succes! (+10 puncte)');
       this.bottlesCount = 0;
       this.comment = '';
-    } catch (err: any) {
+    } catch {
       this.isError.set(true);
-      this.feedbackMessage.set(err.message || 'Eroare la trimiterea raportării.');
+      this.feedbackMessage.set(
+        'Raportarea nu a putut fi trimisă. Verifică datele și încearcă din nou.',
+      );
     }
   }
 
@@ -96,9 +103,9 @@ export class SgrReports implements OnInit, OnDestroy {
     try {
       await this.reportService.confirmReport(report, user.uid);
       this.feedbackMessage.set('Ai confirmat raportarea!');
-    } catch (err: any) {
+    } catch {
       this.isError.set(true);
-      this.feedbackMessage.set(err.message || 'Nu ai putut confirma raportarea.');
+      this.feedbackMessage.set('Confirmarea nu a putut fi salvată. Încearcă din nou.');
     }
   }
 

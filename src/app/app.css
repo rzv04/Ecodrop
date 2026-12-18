@@ -9,3 +9,7 @@
   min-height: 0;
   overflow: auto;
 }
+
+.page-content {
+  min-height: 100%;
+}

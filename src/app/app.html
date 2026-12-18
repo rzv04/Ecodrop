@@ -1,4 +1,15 @@
+<a class="skip-link" href="#app-content">Sari la conținut</a>
 <app-navbar />
-<main class="app-content">
-  <router-outlet />
-</main>
+<div class="app-content">
+  <main id="app-content" class="page-content" tabindex="-1">
+    <router-outlet />
+  </main>
+  <footer class="site-footer">
+    <nav aria-label="Informații despre site">
+      <a routerLink="/despre">Despre</a>
+      <a routerLink="/confidentialitate">Confidențialitate</a>
+      <a routerLink="/termeni">Termeni de utilizare</a>
+      <a routerLink="/accesibilitate">Accesibilitate</a>
+    </nav>
+  </footer>
+</div>

@@ -1,0 +1,8 @@
+# EcoDrop
+
+> Hartă pentru punctele de colectare SGR din București, cu rutare și raportări ale comunității.
+
+- [Hartă](/harta): puncte de colectare și rute.
+- [Despre EcoDrop](/despre): funcțiile aplicației.
+- [Confidențialitate](/confidentialitate): informații despre date.
+- [Accesibilitate](/accesibilitate): opțiuni pentru accesarea aplicației.

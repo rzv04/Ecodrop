@@ -1,15 +1,13 @@
 :host {
   display: block;
-  height: 100%;
 }
 
 .layout {
   display: flex;
-  height: 100%;
 }
 
 .sidebar {
-  flex: 0 0 var(--sidebar-width);
+  flex: 0 0 clamp(230px, 30vw, var(--sidebar-width));
   overflow-y: auto;
   background: var(--color-surface);
   border-right: 1px solid var(--color-border);
@@ -21,10 +19,23 @@
   min-width: 0;
 }
 
-@media (max-width: 700px) {
+.filter-toggle {
+  display: none;
+}
+
+@media (max-width: 760px) {
   .layout {
     display: block;
-    height: auto;
+  }
+
+  .filter-toggle {
+    display: block;
+    min-height: 44px;
+    margin: 0.5rem 0.75rem;
+  }
+
+  #map-filters:not(.filters-open) {
+    display: none;
   }
 
   .sidebar {

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { FilterPanel } from './filter-panel/filter-panel';
 import { MapView } from './map-view/map-view';
 
@@ -12,4 +12,6 @@ import { MapView } from './map-view/map-view';
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
-export class Home {}
+export class Home {
+  protected readonly filtersOpen = signal(false);
+}

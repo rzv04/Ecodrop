@@ -37,6 +37,21 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/admin/admin').then((m) => m.Admin),
   },
   {
+    path: 'confidentialitate',
+    title: 'EcoDrop – Confidențialitate',
+    loadComponent: () => import('./pages/site-information').then((m) => m.SiteInformation),
+  },
+  {
+    path: 'termeni',
+    title: 'EcoDrop – Termeni de utilizare',
+    loadComponent: () => import('./pages/site-information').then((m) => m.SiteInformation),
+  },
+  {
+    path: 'accesibilitate',
+    title: 'EcoDrop – Accesibilitate',
+    loadComponent: () => import('./pages/site-information').then((m) => m.SiteInformation),
+  },
+  {
     path: '**',
     title: 'EcoDrop – Pagina nu există',
     loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFound),

@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "EcoDrop București",
+  "short_name": "EcoDrop",
+  "lang": "ro",
+  "description": "Hartă și rute pentru punctele de colectare SGR.",
+  "start_url": "/harta",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#195937",
+  "background_color": "#f4f6f5",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

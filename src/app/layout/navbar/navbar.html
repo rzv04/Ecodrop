@@ -1,26 +1,59 @@
 <header class="navbar">
-  <a class="brand" routerLink="/harta">
+  <a class="brand" routerLink="/harta" (click)="menuOpen.set(false)">
     <span class="brand-logo" aria-hidden="true">♻</span>
     <span class="brand-name">EcoDrop</span>
     <span class="brand-tag">București</span>
   </a>
 
-  <nav class="nav">
+  <button
+    class="btn btn-ghost menu-toggle"
+    type="button"
+    aria-controls="primary-navigation"
+    [attr.aria-expanded]="menuOpen()"
+    (click)="menuOpen.set(!menuOpen())"
+  >
+    Meniu
+  </button>
+
+  <nav
+    id="primary-navigation"
+    class="nav"
+    [class.menu-open]="menuOpen()"
+    aria-label="Navigare principală"
+  >
     <ul class="nav-links">
       @for (link of links; track link.path) {
         <li>
-          <a [routerLink]="link.path" routerLinkActive="active">{{ link.label }}</a>
+          <a
+            [routerLink]="link.path"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            (click)="menuOpen.set(false)"
+            >{{ link.label }}</a
+          >
         </li>
       }
     </ul>
 
     <div class="auth">
+      <button
+        class="btn btn-ghost"
+        type="button"
+        [attr.aria-pressed]="darkTheme()"
+        (click)="toggleTheme()"
+      >
+        Temă întunecată
+      </button>
       @if (user$ | async; as user) {
         <span>{{ user.displayName || user.email }}</span>
         <button class="btn btn-ghost" type="button" (click)="logout()">Deconectare</button>
       } @else {
-        <a class="btn btn-ghost" routerLink="/autentificare">Autentificare</a>
-        <a class="btn btn-primary" routerLink="/inregistrare">Înregistrare</a>
+        <a class="btn btn-ghost" routerLink="/autentificare" (click)="menuOpen.set(false)"
+          >Autentificare</a
+        >
+        <a class="btn btn-primary" routerLink="/inregistrare" (click)="menuOpen.set(false)"
+          >Înregistrare</a
+        >
       }
     </div>
   </nav>
