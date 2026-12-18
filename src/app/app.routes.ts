@@ -16,12 +16,19 @@ export const routes: Routes = [
   {
     path: 'autentificare',
     title: 'EcoDrop – Autentificare',
-    loadComponent: () => import('./pages/auth/login/login').then((m) => m.Login),
+    loadComponent: () => import('./components/login/login').then((m) => m.Login),
   },
   {
     path: 'inregistrare',
     title: 'EcoDrop – Înregistrare',
-    loadComponent: () => import('./pages/auth/register/register').then((m) => m.Register),
+    loadComponent: () => import('./components/register/register').then((m) => m.Register),
+  },
+  { path: 'login', redirectTo: 'autentificare', pathMatch: 'full' },
+  { path: 'register', redirectTo: 'inregistrare', pathMatch: 'full' },
+  {
+    path: 'reports',
+    title: 'EcoDrop – Raportări SGR',
+    loadComponent: () => import('./components/sgr-reports/sgr-reports').then((m) => m.SgrReports),
   },
   {
     // TODO (modul Auth): protect with an admin guard (canActivate)

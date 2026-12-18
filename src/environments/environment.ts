@@ -1,21 +1,15 @@
-/**
- * Application configuration.
- * Fill in the Firebase web config (Firebase console → Project settings → Your apps)
- * and the ArcGIS API key (ArcGIS Developer dashboard). Leave `arcgisApiKey` empty
- * until you have a real key: an invalid key makes every ArcGIS request fail.
- */
 export const environment = {
-  firebase: {
-    apiKey: '',
-    authDomain: '',
-    databaseURL: '',
-    projectId: '',
-    storageBucket: '',
-    messagingSenderId: '',
-    appId: '',
-  },
+  // Use an origin-restricted browser key with Basemaps and Simple routing privileges.
   arcgisApiKey: '',
-  /** Map starts centered on Bucharest. */
-  mapCenter: [26.1025, 44.4268] as [number, number],
-  mapZoom: 12,
+  production: false,
+  firebase: {
+    apiKey: 'AIzaSyD-KAbhLPogvRW-zZwVb0LmHbLtBHbmS74',
+    authDomain: 'ecodrop-ad357.firebaseapp.com',
+    databaseURL: 'https://ecodrop-ad357-default-rtdb.europe-west1.firebasedatabase.app',
+    projectId: 'ecodrop-ad357',
+    storageBucket: 'ecodrop-ad357.firebasestorage.app',
+    messagingSenderId: '78882580716',
+    appId: '1:78882580716:web:b2c8700b37cab4e0e31dc9',
+    measurementId: 'G-ZQJ9D1DVNN',
+  },
 };

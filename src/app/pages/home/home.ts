@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import { FilterPanel } from './filter-panel/filter-panel';
-import { MapLegend } from './map-legend/map-legend';
 import { MapView } from './map-view/map-view';
 
 /**
@@ -9,7 +8,7 @@ import { MapView } from './map-view/map-view';
  */
 @Component({
   selector: 'app-home',
-  imports: [FilterPanel, MapLegend, MapView],
+  imports: [FilterPanel, MapView],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })

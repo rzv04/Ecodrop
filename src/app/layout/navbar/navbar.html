@@ -14,10 +14,14 @@
       }
     </ul>
 
-    <!-- TODO (T07): show the user's email + "Deconectare" when logged in -->
     <div class="auth">
-      <a class="btn btn-ghost" routerLink="/autentificare">Autentificare</a>
-      <a class="btn btn-primary" routerLink="/inregistrare">Înregistrare</a>
+      @if (user$ | async; as user) {
+        <span>{{ user.displayName || user.email }}</span>
+        <button class="btn btn-ghost" type="button" (click)="logout()">Deconectare</button>
+      } @else {
+        <a class="btn btn-ghost" routerLink="/autentificare">Autentificare</a>
+        <a class="btn btn-primary" routerLink="/inregistrare">Înregistrare</a>
+      }
     </div>
   </nav>
 </header>

@@ -1,0 +1,114 @@
+<div class="reports-container">
+  <h2>Raportări Centre SGR (Live)</h2>
+
+  @if (currentUser$ | async; as user) {
+    <form
+      (ngSubmit)="onSubmit(user)"
+      style="display: flex; flex-direction: column; gap: 8px; max-width: 400px"
+    >
+      <h3>Raportează starea aparatului SGR</h3>
+
+      @if (feedbackMessage()) {
+        <p [style.color]="isError() ? 'red' : 'green'">{{ feedbackMessage() }}</p>
+      }
+
+      <label>Punct de colectare:</label>
+      <select [(ngModel)]="selectedPointId" name="pointId" required>
+        @for (p of collectionPoints; track p.id) {
+          <option [value]="p.id">{{ p.name }}</option>
+        }
+      </select>
+
+      <label>Stare aparat SGR:</label>
+      <select [(ngModel)]="status" name="status" required>
+        <option value="functional">Funcțional</option>
+        <option value="plin">Plin (necesită golire)</option>
+        <option value="defect">Defect</option>
+      </select>
+
+      <label>Ambalaje reciclate (opțional):</label>
+      <input type="number" [(ngModel)]="bottlesCount" name="bottlesCount" min="0" max="500" />
+
+      <label>Observații:</label>
+      <input
+        type="text"
+        [(ngModel)]="comment"
+        name="comment"
+        placeholder="Ex: Merge rapid, fără coadă"
+      />
+
+      <button type="submit">Trimite raportarea</button>
+    </form>
+  } @else {
+    <div
+      style="
+        padding: 12px;
+        background: #fff3cd;
+        border: 1px solid #ffeeba;
+        border-radius: 6px;
+        max-width: 500px;
+      "
+    >
+      <strong>Mod vizualizare (nelogat):</strong> Poți vedea raportările în timp real, dar pentru a
+      trimite o raportare sau a confirma un status trebuie să te
+      <a routerLink="/autentificare" [queryParams]="{ point: selectedPointId }">autentifici</a> sau să îți
+      <a routerLink="/inregistrare" [queryParams]="{ point: selectedPointId }">creezi un cont</a>.
+    </div>
+  }
+
+  <hr />
+
+  <h3>Raportări sincronizate în timp real</h3>
+  @if (reports$ | async; as reports) {
+    @if (reports.length === 0) {
+      <p>Nu există raportări active.</p>
+    }
+
+    @for (r of reports; track r.id) {
+      <div
+        [style.opacity]="checkValid(r) ? '1' : '0.5'"
+        style="border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; border-radius: 6px"
+      >
+        <strong>{{ r.pointName }}</strong> —
+        <span
+          >Status: <strong>{{ r.status | uppercase }}</strong></span
+        >
+
+        @if (!checkValid(r)) {
+          <span style="color: gray; margin-left: 8px"
+            >[EXPIRAT — se șterge automat în max. 5 min]</span
+          >
+        } @else if (r.isValidated) {
+          <span style="color: green; margin-left: 8px"
+            >✔ Validat ({{ r.confirmationsCount }} confirmări)</span
+          >
+        } @else {
+          <span style="color: orange; margin-left: 8px"
+            >Activ ({{ r.confirmationsCount }}/3 confirmări)</span
+          >
+        }
+
+        <p>Raportat de: {{ r.userName }} | Ambalaje: {{ r.bottlesCount || 0 }}</p>
+        @if (r.comment) {
+          <p>Comentariu: "{{ r.comment }}"</p>
+        }
+
+        @if (currentUser$ | async; as user) {
+          @if (canConfirm(r, user)) {
+            <button type="button" (click)="onConfirm(r, user)">Confirmă statusul (+1)</button>
+          } @else if (hasAlreadyConfirmed(r, user)) {
+            <span style="color: green; font-size: 0.9em">✔ Ai confirmat deja acest status</span>
+          } @else if (r.userId === user.uid && !r.isValidated && checkValid(r)) {
+            <span style="color: gray; font-size: 0.9em"
+              ><em>Raportarea ta (așteaptă confirmări de la alți utilizatori)</em></span
+            >
+          }
+        } @else if (checkValid(r) && !r.isValidated) {
+          <span style="color: #666; font-size: 0.85em"
+            ><em>Autentifică-te pentru a confirma statusul.</em></span
+          >
+        }
+      </div>
+    }
+  }
+</div>

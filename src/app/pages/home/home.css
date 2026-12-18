@@ -21,26 +21,14 @@
   min-width: 0;
 }
 
-app-map-view {
-  position: absolute;
-  inset: 0;
-}
+@media (max-width: 700px) {
+  .layout {
+    display: block;
+    height: auto;
+  }
 
-.legend {
-  position: absolute;
-  left: 0.75rem;
-  bottom: 1.75rem;
-}
-
-.actions {
-  position: absolute;
-  right: 0.75rem;
-  bottom: 1.75rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.actions .btn {
-  box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+  .sidebar {
+    border-right: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
 }

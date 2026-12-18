@@ -1,47 +1,68 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
-import '@arcgis/map-components/components/arcgis-map';
-import '@arcgis/map-components/components/arcgis-zoom';
-import esriConfig from '@arcgis/core/config';
-import EsriMap from '@arcgis/core/Map';
+import { AfterViewInit, Component, DestroyRef, ElementRef, inject, OnDestroy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
+import { combineLatest, timer } from 'rxjs';
+import { mountGis } from '../../../../../gis/map';
+import type { RecyclingPoint } from '../../../../../gis/points';
 import { environment } from '../../../../environments/environment';
+import { SgrReportService } from '../../../services/sgr-report.service';
 
-// An invalid key makes every ArcGIS request fail, so only set it when one is configured.
-if (environment.arcgisApiKey) {
-  esriConfig.apiKey = environment.arcgisApiKey;
-}
-
-/**
- * Base ArcGIS map of Bucharest.
- * TODO (T03): load the collection points from Firebase and draw them on the map.
- * TODO (T04): user geolocation. TODO (T05): routing to the nearest available point.
- */
 @Component({
   selector: 'app-map-view',
-  template: `
-    <arcgis-map
-      [map]="map"
-      [center]="center"
-      [zoom]="zoom"
-      (arcgisViewReadyChange)="onViewReady($event)"
-    >
-      <arcgis-zoom slot="top-left"></arcgis-zoom>
-    </arcgis-map>
-  `,
+  templateUrl: './map-view.html',
   styles: `
-    :host { display: block; }
-    arcgis-map { width: 100%; height: 100%; }
+    :host {
+      display: block;
+      padding: 1rem;
+    }
   `,
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class MapView {
-  protected readonly map = new EsriMap({ basemap: 'streets-vector' });
-  protected readonly center = environment.mapCenter;
-  protected readonly zoom = environment.mapZoom;
+export class MapView implements AfterViewInit, OnDestroy {
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly router = inject(Router);
+  private readonly reports = inject(SgrReportService);
+  private readonly liveReports$ = this.reports.getLiveReports();
+  private readonly destroyRef = inject(DestroyRef);
+  private gis?: ReturnType<typeof mountGis>;
 
-  /** The <arcgis-map> element, available once the view is ready (gives access to the MapView). */
-  protected mapElement?: HTMLArcgisMapElement;
+  ngAfterViewInit(): void {
+    const document = this.element.nativeElement.ownerDocument;
+    if (!document.getElementById('arcgis-theme')) {
+      const stylesheet = document.createElement('link');
+      stylesheet.id = 'arcgis-theme';
+      stylesheet.rel = 'stylesheet';
+      stylesheet.href = 'arcgis-theme.css';
+      document.head.append(stylesheet);
+    }
+    this.gis = mountGis(this.element.nativeElement, environment.arcgisApiKey, (point) => {
+      void this.router.navigate(['/reports'], { queryParams: { point: point.sourceId } });
+    });
 
-  protected onViewReady(event: Event): void {
-    this.mapElement = event.target as HTMLArcgisMapElement;
+    combineLatest([this.liveReports$, timer(0, 30_000)])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ([reports]) => {
+          const statuses = new Map<string, RecyclingPoint['status']>();
+          for (const report of reports) {
+            if (statuses.has(report.pointId) || !this.reports.isReportValid(report)) continue;
+            const status = {
+              functional: 'functional',
+              plin: 'full',
+              defect: 'outOfOrder',
+            } as const;
+            statuses.set(report.pointId, status[report.status]);
+          }
+          this.gis?.updateStatuses(statuses);
+        },
+        error: () => this.gis?.updateStatuses(new Map()),
+      });
+  }
+
+  filterPoints(filter: (point: RecyclingPoint) => boolean): void {
+    this.gis?.filterPoints(filter);
+  }
+
+  ngOnDestroy(): void {
+    this.gis?.destroy();
   }
 }
