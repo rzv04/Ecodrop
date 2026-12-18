@@ -15,7 +15,14 @@
   --color-warning: #e08a00;
   --color-danger: #d64545;
 
-  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  font-family:
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    Roboto,
+    Helvetica,
+    Arial,
+    sans-serif;
   color: var(--color-text);
 }
 
@@ -105,4 +112,16 @@ body {
 
 .muted {
   color: var(--color-text-muted);
+}
+
+.map-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.map-toolbar [aria-pressed='true'] {
+  border-color: var(--color-primary);
+  background: #e8f5ed;
+  color: var(--color-primary-dark);
 }

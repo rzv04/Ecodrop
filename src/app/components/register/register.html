@@ -1,30 +1,48 @@
-<div class="auth-container">
-  <h2>Creare cont EcoDrop</h2>
+<div class="auth-page">
+  <section class="card auth-card">
+    <h1>Creare cont EcoDrop</h1>
 
-  @if (errorMessage()) {
-    <p class="error">{{ errorMessage() }}</p>
-  }
+    @if (errorMessage()) {
+      <p class="form-error" role="alert">{{ errorMessage() }}</p>
+    }
 
-  <form (ngSubmit)="onRegister()">
-    <input
-      type="text"
-      [(ngModel)]="displayName"
-      name="displayName"
-      placeholder="Nume complet"
-      required
-    />
-    <input type="email" [(ngModel)]="email" name="email" placeholder="Email" required />
-    <input
-      type="password"
-      [(ngModel)]="password"
-      name="password"
-      placeholder="Parolă (min. 6 caractere)"
-      required
-    />
-    <button type="submit">Creează cont</button>
-  </form>
+    <form (ngSubmit)="onRegister()">
+      <label class="form-field"
+        ><span>Nume complet</span
+        ><input
+          autocomplete="name"
+          type="text"
+          [(ngModel)]="displayName"
+          name="displayName"
+          placeholder="Nume complet"
+          required
+      /></label>
+      <label class="form-field"
+        ><span>Email</span
+        ><input
+          autocomplete="email"
+          type="email"
+          [(ngModel)]="email"
+          name="email"
+          placeholder="Email"
+          required
+      /></label>
+      <label class="form-field"
+        ><span>Parolă</span
+        ><input
+          autocomplete="new-password"
+          type="password"
+          [(ngModel)]="password"
+          name="password"
+          placeholder="Parolă (min. 6 caractere)"
+          required
+      /></label>
+      <button class="btn btn-solid" type="submit">Creează cont</button>
+    </form>
 
-  <p>
-    Ai deja cont? <a routerLink="/autentificare" [queryParams]="{ point: reportPoint }">Autentifică-te</a>
-  </p>
+    <p class="switch">
+      Ai deja cont?
+      <a routerLink="/autentificare" [queryParams]="{ point: reportPoint }">Autentifică-te</a>
+    </p>
+  </section>
 </div>

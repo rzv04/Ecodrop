@@ -1,5 +1,5 @@
-<div class="reports-container">
-  <h2>Raportări Centre SGR (Live)</h2>
+<div class="page reports-container">
+  <h1>Raportări SGR</h1>
 
   @if (currentUser$ | async; as user) {
     <form
@@ -37,7 +37,7 @@
         placeholder="Ex: Merge rapid, fără coadă"
       />
 
-      <button type="submit">Trimite raportarea</button>
+      <button class="btn btn-solid" type="submit">Trimite raportarea</button>
     </form>
   } @else {
     <div
@@ -51,7 +51,8 @@
     >
       <strong>Mod vizualizare (nelogat):</strong> Poți vedea raportările în timp real, dar pentru a
       trimite o raportare sau a confirma un status trebuie să te
-      <a routerLink="/autentificare" [queryParams]="{ point: selectedPointId }">autentifici</a> sau să îți
+      <a routerLink="/autentificare" [queryParams]="{ point: selectedPointId }">autentifici</a> sau
+      să îți
       <a routerLink="/inregistrare" [queryParams]="{ point: selectedPointId }">creezi un cont</a>.
     </div>
   }
@@ -95,7 +96,9 @@
 
         @if (currentUser$ | async; as user) {
           @if (canConfirm(r, user)) {
-            <button type="button" (click)="onConfirm(r, user)">Confirmă statusul (+1)</button>
+            <button class="btn btn-outline" type="button" (click)="onConfirm(r, user)">
+              Confirmă statusul (+1)
+            </button>
           } @else if (hasAlreadyConfirmed(r, user)) {
             <span style="color: green; font-size: 0.9em">✔ Ai confirmat deja acest status</span>
           } @else if (r.userId === user.uid && !r.isValidated && checkValid(r)) {

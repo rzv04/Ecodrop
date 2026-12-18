@@ -31,3 +31,16 @@ button[type='submit'] {
 .switch a {
   color: var(--color-primary-dark);
 }
+
+.auth-card {
+  width: min(100%, 380px);
+}
+
+.auth-google {
+  width: 100%;
+  margin-top: 0.75rem;
+}
+
+.form-error {
+  color: #a12429;
+}

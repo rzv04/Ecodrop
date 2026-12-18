@@ -1,19 +1,18 @@
-<form id="credentials">
-  <label for="key">Cheie API ArcGIS</label>
-  <input id="key" type="password" autocomplete="off" required />
-  <button>Activează serviciile</button>
-</form>
 <p id="map-status" role="status">Se încarcă harta de bază publică…</p>
-<p id="routing-status" role="status">Rutare neactivată.</p>
+<p id="routing-status" role="status">Rutare indisponibilă momentan.</p>
 <div hidden>
   <select id="waste">
     <option value="">Toate tipurile</option>
   </select>
   <label><input id="available" type="checkbox" /> Doar puncte eligibile pentru rutare</label>
 </div>
-<button id="locate" type="button">Folosește poziția mea</button>
-<button id="manual" type="button" aria-pressed="false">Alege plecarea pe hartă</button>
-<button id="route" type="button">Ruta către cel mai apropiat punct</button>
+<div class="map-toolbar">
+  <button class="btn btn-outline" id="locate" type="button">Folosește poziția mea</button>
+  <button class="btn btn-outline" id="manual" type="button" aria-pressed="false">
+    Alege plecarea pe hartă
+  </button>
+  <button class="btn btn-solid" id="route" type="button">Ruta către cel mai apropiat punct</button>
+</div>
 <p id="status" role="status">Alege poziția de plecare pentru rutare.</p>
 <div class="map-frame">
   <div id="map" aria-label="Harta punctelor de colectare din București"></div>

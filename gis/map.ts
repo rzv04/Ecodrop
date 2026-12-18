@@ -32,8 +32,8 @@ export function mountGis(
   reportPoint?: (point: RecyclingPoint) => void,
 ) {
   const points = collectionPoints.map((point) => ({ ...point }));
-  const credentials = root.querySelector<HTMLFormElement>('#credentials')!;
-  const keyInput = root.querySelector<HTMLInputElement>('#key')!;
+  const credentials = root.querySelector<HTMLFormElement>('#credentials');
+  const keyInput = root.querySelector<HTMLInputElement>('#key');
   const waste = root.querySelector<HTMLSelectElement>('#waste')!;
   const available = root.querySelector<HTMLInputElement>('#available')!;
   const locate = root.querySelector<HTMLButtonElement>('#locate')!;
@@ -135,15 +135,18 @@ export function mountGis(
             const point = points.find((item) => item.id === graphic.attributes.ObjectID);
             const button = document.createElement('button');
             button.type = 'button';
+            button.className = 'btn btn-solid';
             button.textContent = 'Calculează ruta către acest punct';
             button.disabled = !point || !isEligible(point);
             if (point) button.addEventListener('click', () => void calculateRoute(point));
             if (!point || !reportPoint) return button;
             const report = document.createElement('button');
             report.type = 'button';
+            report.className = 'btn btn-outline';
             report.textContent = 'Raportează starea';
             report.addEventListener('click', () => reportPoint(point));
             const actions = document.createElement('div');
+            actions.className = 'map-toolbar';
             actions.append(button, report);
             return actions;
           },
@@ -161,7 +164,7 @@ export function mountGis(
   const view = new MapView({ container: mapContainer, map, center: [26.103, 44.429], zoom: 11 });
   void view
     .when(() => {
-      if (!apiKey) mapStatus.textContent = 'Hartă publică. Activează cheia ArcGIS pentru rutare.';
+      if (!apiKey) mapStatus.textContent = 'Hartă publică disponibilă.';
     })
     .catch(() => {
       mapStatus.textContent = 'Harta nu a pornit. Verifică WebGL și conexiunea la internet.';
@@ -178,10 +181,10 @@ export function mountGis(
   let edits = Promise.resolve();
   let destroyed = false;
 
-  credentials.addEventListener('submit', (event) => {
+  credentials?.addEventListener('submit', (event) => {
     event.preventDefault();
-    const key = keyInput.value.trim();
-    if (!key) return;
+    const key = keyInput?.value.trim();
+    if (!key || !keyInput) return;
     keyInput.value = '';
     activateKey(key);
   });
@@ -208,7 +211,7 @@ export function mountGis(
     } catch {
       if (signal.aborted) return;
       map.basemap = Basemap.fromId('streets-vector');
-      mapStatus.textContent = 'Hartă publică activă. Verifică permisiunea Basemap styles service.';
+      mapStatus.textContent = 'Hartă publică activă. Harta de bază configurată este indisponibilă.';
     }
   }
 
@@ -221,8 +224,7 @@ export function mountGis(
       routingStatus.textContent = 'Rutare ArcGIS disponibilă.';
     } catch {
       if (signal.aborted) return;
-      routingStatus.textContent =
-        'Rutare indisponibilă. Verifică cheia, permisiunea Simple routing și referrerul localhost.';
+      routingStatus.textContent = 'Rutare indisponibilă. Încearcă din nou mai târziu.';
     }
   }
 
@@ -358,8 +360,8 @@ export function mountGis(
     clearRoute();
     if (!simpleMode) {
       status.textContent = destination
-        ? 'Activează cheia ArcGIS pentru a calcula traseul.'
-        : `Cel mai apropiat în linie dreaptă este ${target.name}, ${target.address}. Activează cheia ArcGIS pentru traseu.`;
+        ? 'Rutarea este indisponibilă momentan.'
+        : `Cel mai apropiat în linie dreaptă este ${target.name}, ${target.address}. Rutarea este indisponibilă momentan.`;
       return;
     }
 
@@ -399,8 +401,7 @@ export function mountGis(
       void view.goTo(route).catch(() => {});
     } catch {
       if (!request.signal.aborted) {
-        status.textContent =
-          'Rutarea a eșuat. Verifică permisiunile de rutare ale cheii și conexiunea.';
+        status.textContent = 'Rutarea a eșuat. Verifică conexiunea și încearcă din nou.';
       }
     } finally {
       if (routeRequest === request) {
@@ -412,7 +413,7 @@ export function mountGis(
   }
 
   if (configuredKey.trim()) {
-    credentials.hidden = true;
+    if (credentials) credentials.hidden = true;
     activateKey(configuredKey.trim());
   }
 

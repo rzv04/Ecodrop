@@ -1,20 +1,42 @@
-<div class="auth-container">
-  <h2>Autentificare EcoDrop</h2>
+<div class="auth-page">
+  <section class="card auth-card">
+    <h1>Autentificare EcoDrop</h1>
 
-  @if (errorMessage()) {
-    <p class="error">{{ errorMessage() }}</p>
-  }
+    @if (errorMessage()) {
+      <p class="form-error" role="alert">{{ errorMessage() }}</p>
+    }
 
-  <form (ngSubmit)="onLogin()">
-    <input type="email" [(ngModel)]="email" name="email" placeholder="Email" required />
-    <input type="password" [(ngModel)]="password" name="password" placeholder="Parolă" required />
-    <button type="submit">Intră în cont</button>
-  </form>
+    <form (ngSubmit)="onLogin()">
+      <label class="form-field"
+        ><span>Email</span
+        ><input
+          autocomplete="email"
+          type="email"
+          [(ngModel)]="email"
+          name="email"
+          placeholder="Email"
+          required
+      /></label>
+      <label class="form-field"
+        ><span>Parolă</span
+        ><input
+          autocomplete="current-password"
+          type="password"
+          [(ngModel)]="password"
+          name="password"
+          placeholder="Parolă"
+          required
+      /></label>
+      <button class="btn btn-solid" type="submit">Intră în cont</button>
+    </form>
 
-  <button type="button" (click)="onGoogleLogin()" class="google-btn">Continuă cu Google</button>
+    <button type="button" (click)="onGoogleLogin()" class="btn btn-outline auth-google">
+      Continuă cu Google
+    </button>
 
-  <p>
-    Nu ai cont?
-    <a routerLink="/inregistrare" [queryParams]="{ point: reportPoint }">Înregistrează-te</a>
-  </p>
+    <p class="switch">
+      Nu ai cont?
+      <a routerLink="/inregistrare" [queryParams]="{ point: reportPoint }">Înregistrează-te</a>
+    </p>
+  </section>
 </div>
